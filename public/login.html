@@ -30,7 +30,7 @@ body{font:15px/1.5 "Assistant",system-ui,-apple-system,sans-serif;color:var(--in
 .g2{width:440px;height:440px;right:-120px;bottom:-160px;background:radial-gradient(circle,rgba(0,229,143,.35),transparent 70%);animation:drift 32s ease-in-out infinite alternate-reverse}
 @keyframes drift{to{transform:translate(60px,40px) scale(1.08)}}
 
-.wrap{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,440px);gap:56px;align-items:center;max-width:1180px;margin:0 auto;padding:40px 40px}
+.wrap{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,440px);gap:56px;align-items:center;max-width:1180px;margin:0 auto;padding:100px 40px 64px}
 header.top{position:absolute;top:32px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center}
 .logo{height:36px;width:auto;display:block}
 .logo-fb{font:900 22px/1 "Nunito Sans",sans-serif;letter-spacing:.08em}.logo-fb span{color:var(--teal)}
@@ -106,7 +106,7 @@ header.top{position:absolute;top:32px;left:40px;right:40px;display:flex;justify-
 footer.bot{position:absolute;left:40px;bottom:24px;font-size:12px;color:#8b96a0}
 
 @media (max-width:1040px){
-  .wrap{gap:36px;padding:40px 28px;grid-template-columns:minmax(0,1fr) minmax(330px,380px)}
+  .wrap{gap:36px;padding:96px 28px 56px;grid-template-columns:minmax(0,1fr) minmax(330px,380px)}
   .hero p{display:none}.stats{display:none}.card{padding:32px 26px 26px}.card::before{left:26px;right:26px}
 }
 @media (max-width:760px){
