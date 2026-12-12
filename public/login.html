@@ -32,7 +32,7 @@ body{font:15px/1.5 "Assistant",system-ui,-apple-system,sans-serif;color:var(--in
 
 .wrap{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,440px);gap:56px;align-items:center;max-width:1180px;margin:0 auto;padding:40px 40px}
 header.top{position:absolute;top:32px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center}
-.logo{height:30px;width:auto;display:block}
+.logo{height:36px;width:auto;display:block}
 .logo-fb{font:900 22px/1 "Nunito Sans",sans-serif;letter-spacing:.08em}.logo-fb span{color:var(--teal)}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px;backdrop-filter:blur(6px)}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,229,143,.6);animation:ping 2.4s var(--ease) infinite}
@@ -105,11 +105,15 @@ header.top{position:absolute;top:32px;left:40px;right:40px;display:flex;justify-
 .secure svg{flex:none;margin-top:1px;color:var(--teal-d)}
 footer.bot{position:absolute;left:40px;bottom:24px;font-size:12px;color:#8b96a0}
 
-@media (max-width:900px){
+@media (max-width:1040px){
+  .wrap{gap:36px;padding:40px 28px;grid-template-columns:minmax(0,1fr) minmax(330px,380px)}
+  .hero p{display:none}.stats{display:none}.card{padding:32px 26px 26px}.card::before{left:26px;right:26px}
+}
+@media (max-width:760px){
   .wrap{grid-template-columns:1fr;gap:28px;padding:96px 20px 64px}
   header.top{left:20px;right:20px;top:22px}
   .hero{padding-top:0}.hero p,.stats{display:none}
-  .viz{margin-top:18px;max-width:none}
+  .viz{margin-top:14px;max-width:420px}
   .card{padding:30px 24px 24px}.card::before{left:24px;right:24px}
   footer.bot{left:20px}
   .hide-sm{display:none}
