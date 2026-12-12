@@ -4,102 +4,223 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f7f8">
 <title>Masuk — SVRG Sales Revenue</title>
 <link rel="icon" href="https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_BLACK_32x32.webp?v=1771983992">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Nunito+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#3bccc5;--teal-d:#2fb3ac;--green:#00e58f;--ink:#1f2933;--ink-2:#151c23;--muted:#6b7680;--line:#dfe4e8;--bg:#f4f7f8;--err:#d9481f}
+:root{
+  --teal:#3bccc5;--teal-d:#1fa7a0;--green:#00e58f;--ink:#1f2933;--ink-2:#151c23;
+  --muted:#66727d;--line:#dde3e7;--bg:#f4f7f8;--card:#ffffff;--err:#c2410c;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font:15px/1.5 "Assistant",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
-.side{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between}
-.side::before{content:"";position:absolute;width:640px;height:640px;right:-260px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(59,204,197,.32),rgba(59,204,197,0) 65%)}
-.side::after{content:"";position:absolute;left:-120px;bottom:-140px;width:420px;height:420px;border:56px solid rgba(0,229,143,.08);border-radius:50%}
-.side>*{position:relative;z-index:1}
-.logo{height:38px;width:auto;display:block}
-.logo-fallback{font:900 26px/1 "Nunito Sans",sans-serif;letter-spacing:.06em}
-.logo-fallback span{color:var(--teal)}
-.hero h1{font:900 clamp(30px,3.4vw,46px)/1.08 "Nunito Sans",sans-serif;margin:0 0 16px;letter-spacing:-.01em}
-.hero h1 em{font-style:normal;color:var(--teal)}
-.hero p{margin:0;max-width:420px;color:#b6c0c8;font-size:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
-.chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:13px;color:#d7dee3}
-.foot{font-size:12px;color:#7d8a95}
-.main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
-.card{width:100%;max-width:400px}
-.card h2{font:800 28px/1.2 "Nunito Sans",sans-serif;margin:0 0 6px}
-.card .sub{color:var(--muted);margin:0 0 28px}
-label{display:block;font-weight:600;font-size:13px;margin:0 0 6px;color:var(--ink)}
-.field{margin-bottom:18px;position:relative}
-input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:6px;padding:0 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(59,204,197,.18)}
-.toggle{position:absolute;right:8px;bottom:8px;height:32px;border:0;background:none;color:var(--muted);font:600 13px "Assistant",sans-serif;cursor:pointer;padding:0 8px}
-.toggle:hover{color:var(--ink)}
-.btn{width:100%;height:50px;border:0;background:var(--teal);color:#fff;font:800 15px "Nunito Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border-radius:0 50px 50px 0;margin-top:8px;transition:background .15s,transform .05s}
-.btn:hover{background:var(--teal-d)}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.5 "Assistant",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* latar: grid halus + dua cahaya lembut yang bergerak sangat pelan */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(31,41,51,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(31,41,51,.045) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%)}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.g1{width:520px;height:520px;left:-140px;top:-160px;background:radial-gradient(circle,rgba(59,204,197,.55),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
+.g2{width:440px;height:440px;right:-120px;bottom:-160px;background:radial-gradient(circle,rgba(0,229,143,.35),transparent 70%);animation:drift 32s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.08)}}
+
+.wrap{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,440px);gap:56px;align-items:center;max-width:1180px;margin:0 auto;padding:40px 40px}
+header.top{position:absolute;top:32px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center}
+.logo{height:30px;width:auto;display:block}
+.logo-fb{font:900 22px/1 "Nunito Sans",sans-serif;letter-spacing:.08em}.logo-fb span{color:var(--teal)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px;backdrop-filter:blur(6px)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,229,143,.6);animation:ping 2.4s var(--ease) infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,229,143,.55)}70%,100%{box-shadow:0 0 0 8px rgba(0,229,143,0)}}
+
+/* kiri: judul + grafik */
+.hero{padding-top:40px}
+.eyebrow{font:800 12px/1 "Nunito Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--teal-d);margin:0 0 22px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:2px}
+.hero h1{font:900 clamp(38px,4.6vw,62px)/1.02 "Nunito Sans",sans-serif;letter-spacing:-.025em;margin:0;color:var(--ink-2)}
+.hero h1 .accent{background:linear-gradient(100deg,var(--teal-d) 10%,var(--teal) 45%,var(--green) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:18px 0 0;max-width:440px;color:var(--muted);font-size:16.5px}
+
+.viz{position:relative;margin-top:34px;max-width:560px}
+.viz svg{display:block;width:100%;height:auto;overflow:visible}
+.viz .area{opacity:0;animation:fade 1.4s .9s var(--ease) forwards}
+.viz .line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s .25s var(--ease) forwards}
+.viz .bar{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:rise .9s var(--ease) forwards}
+.viz .dot{opacity:0;animation:fade .4s 2.1s forwards}
+.viz .halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:halo 2.6s 2.3s var(--ease) infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{to{transform:scaleY(1)}}
+@keyframes fade{to{opacity:1}}
+@keyframes halo{0%{opacity:.5;transform:scale(.6)}80%,100%{opacity:0;transform:scale(2.4)}}
+
+.stats{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:12px;padding:10px 14px;backdrop-filter:blur(6px);opacity:0;transform:translateY(8px);animation:up .7s var(--ease) forwards}
+.stat b{display:block;font:800 13px/1.2 "Nunito Sans",sans-serif;color:var(--ink)}
+.stat span{font-size:12px;color:var(--muted)}
+.stat:nth-child(1){animation-delay:1.1s}.stat:nth-child(2){animation-delay:1.22s}.stat:nth-child(3){animation-delay:1.34s}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+
+/* kanan: kartu login */
+.card{position:relative;background:var(--card);border-radius:22px;padding:38px 36px 30px;box-shadow:0 1px 0 rgba(31,41,51,.04),0 24px 60px -18px rgba(31,41,51,.22);opacity:0;transform:translateY(14px);animation:up .8s .15s var(--ease) forwards}
+.card::before{content:"";position:absolute;left:36px;right:36px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--teal),var(--green))}
+@keyframes up{to{opacity:1;transform:none}}
+.card h2{font:900 26px/1.15 "Nunito Sans",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.card .sub{color:var(--muted);margin:0 0 26px}
+.field{position:relative;margin-bottom:16px}
+.field input{width:100%;height:56px;border:1.5px solid var(--line);border-radius:12px;padding:20px 16px 6px;font:inherit;font-size:15.5px;background:#fbfcfc;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.field label{position:absolute;left:17px;top:18px;font-size:15px;color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .2s var(--ease),color .2s}
+.field input:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(59,204,197,.16)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label{transform:translateY(-10px) scale(.78);color:var(--teal-d);font-weight:700}
+.field input:not(:focus):not(:placeholder-shown)+label{color:var(--muted)}
+.toggle{position:absolute;right:10px;top:12px;height:32px;border:0;background:none;color:var(--muted);font:700 12.5px "Assistant",sans-serif;cursor:pointer;padding:0 8px;border-radius:8px}
+.toggle:hover{color:var(--ink);background:var(--bg)}
+.caps{display:none;font-size:12.5px;color:var(--err);margin:-8px 0 12px 2px}
+.caps.on{display:block}
+
+.btn{position:relative;overflow:hidden;width:100%;height:54px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:800 15px "Nunito Sans",sans-serif;letter-spacing:.02em;cursor:pointer;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,box-shadow .25s}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--teal-d),var(--teal) 55%,var(--green));transform:translateX(-101%);transition:transform .5s var(--ease)}
+.btn span,.btn svg{position:relative}
+.btn svg{transition:transform .3s var(--ease)}
+.btn:hover::before,.btn:focus-visible::before{transform:none}
+.btn:hover svg{transform:translateX(4px)}
+.btn:hover{box-shadow:0 10px 24px -10px rgba(31,167,160,.7)}
 .btn:active{transform:translateY(1px)}
-.btn[disabled]{opacity:.7;cursor:wait}
-.msg{display:none;border-radius:6px;padding:10px 14px;font-size:14px;margin-bottom:18px}
-.msg.err{display:block;background:#fdeee9;color:#a63612;border:1px solid #f6cdbf}
-.msg.ok{display:block;background:#e6faf9;color:#1d7f7a;border:1px solid #bfeeeb}
-.note{margin-top:28px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
-.note svg{flex:none}
-@media (max-width:860px){
-  body{grid-template-columns:1fr}
-  .side{padding:28px 24px;min-height:auto}
-  .hero p,.chips,.foot{display:none}
-  .hero h1{font-size:26px;margin:24px 0 0}
+.btn:focus-visible{outline:3px solid rgba(59,204,197,.4);outline-offset:2px}
+.btn[disabled]{cursor:wait}
+.btn[disabled]::before{transform:none}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:none}
+.btn[disabled] .spin{display:block}.btn[disabled] svg{display:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+.msg{display:none;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.msg.err{display:block;background:#fdf0ea;color:#9a3412;border:1px solid #f8d3c2;animation:shake .4s var(--ease)}
+.msg.ok{display:block;background:#e9faf8;color:#13706b;border:1px solid #c3ede9}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.secure{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.secure svg{flex:none;margin-top:1px;color:var(--teal-d)}
+footer.bot{position:absolute;left:40px;bottom:24px;font-size:12px;color:#8b96a0}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:28px;padding:96px 20px 64px}
+  header.top{left:20px;right:20px;top:22px}
+  .hero{padding-top:0}.hero p,.stats{display:none}
+  .viz{margin-top:18px;max-width:none}
+  .card{padding:30px 24px 24px}.card::before{left:24px;right:24px}
+  footer.bot{left:20px}
+  .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .viz .halo{display:none}
 }
 </style>
 </head>
 <body>
-  <aside class="side">
-    <div>
-      <img class="logo" src="https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_WHITE_100x.webp?v=1771983743" alt="SVRG" onerror="this.outerHTML='<div class=&quot;logo-fallback&quot;>SVRG<span>.</span>ID</div>'">
-    </div>
-    <div class="hero">
-      <h1>Sales Revenue<br><em>Dashboard</em></h1>
-      <p>GMV Online &amp; Offline, target kuartal, dan tren harian dari laporan Finance — diperbarui setiap hari.</p>
-      <div class="chips"><span class="chip">GMV Online</span><span class="chip">GMV Offline</span><span class="chip">Target Kuartal</span></div>
-    </div>
-    <div class="foot">© SVRG.ID · Akses internal</div>
-  </aside>
+<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div></div>
 
-  <main class="main">
-    <form class="card" method="post" action="/api/login" id="f" autocomplete="on">
+<div class="wrap">
+  <header class="top">
+    <img class="logo" src="https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_BLACK_100x.webp?v=1771983992" alt="SVRG" id="logo">
+    <span class="live"><i></i>Diperbarui harian<span class="hide-sm">&nbsp;dari laporan Finance</span></span>
+  </header>
+
+  <section class="hero" aria-hidden="false">
+    <p class="eyebrow">Internal · Sales Revenue</p>
+    <h1>Pantau GMV,<br><span class="accent">setiap hari.</span></h1>
+    <p>Online &amp; Offline, target kuartal, dan tren harian dalam satu dashboard — sesuai akses akun Anda.</p>
+
+    <div class="viz" aria-hidden="true">
+      <svg viewBox="0 0 560 190" role="presentation">
+        <defs>
+          <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#1fa7a0"/><stop offset=".55" stop-color="#3bccc5"/><stop offset="1" stop-color="#00e58f"/></linearGradient>
+          <linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3bccc5" stop-opacity=".22"/><stop offset="1" stop-color="#3bccc5" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g fill="#1f2933" opacity=".07" id="bars"></g>
+        <path class="area" fill="url(#ag)" id="area"/>
+        <path class="line" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" id="line"/>
+        <circle class="halo" r="7" fill="#00e58f" id="halo"/>
+        <circle class="dot" r="5" fill="#fff" stroke="#00e58f" stroke-width="3" id="dot"/>
+        <line x1="0" x2="560" y1="178" y2="178" stroke="#1f2933" stroke-opacity=".12"/>
+      </svg>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b><i class="sw" style="background:#3bccc5"></i>Online</b><span>Marketplace &amp; website</span></div>
+      <div class="stat"><b><i class="sw" style="background:#1f2933"></i>Offline</b><span>Showroom, B2B &amp; event</span></div>
+      <div class="stat"><b><i class="sw" style="background:#00e58f"></i>Target</b><span>Capaian kuartal</span></div>
+    </div>
+  </section>
+
+  <main>
+    <form class="card" method="post" action="/api/login" id="f" autocomplete="on" novalidate>
       <h2>Masuk</h2>
-      <p class="sub">Gunakan akun tim untuk membuka dashboard.</p>
-      <div class="msg" id="msg"></div>
+      <p class="sub">Gunakan akun yang diberikan Admin.</p>
+      <div class="msg" id="msg" role="alert"></div>
       <div class="field">
+        <input id="u" name="username" autocomplete="username" maxlength="64" autocapitalize="none" spellcheck="false" placeholder=" " required autofocus>
         <label for="u">Username</label>
-        <input id="u" name="username" autocomplete="username" maxlength="64" autocapitalize="none" spellcheck="false" required autofocus>
       </div>
       <div class="field">
+        <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder=" " required>
         <label for="p">Password</label>
-        <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" required>
         <button type="button" class="toggle" id="t" aria-label="Tampilkan password">Lihat</button>
       </div>
-      <button class="btn" type="submit" id="b">Masuk</button>
-      <div class="note">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        Berisi data penjualan internal. Jangan bagikan akun ke pihak luar. Akun terkunci 15 menit setelah 5x salah password.
+      <div class="caps" id="caps">Caps Lock aktif.</div>
+      <button class="btn" type="submit" id="b">
+        <span id="bt">Masuk ke dashboard</span>
+        <i class="spin"></i>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="secure">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Data penjualan internal. Jangan bagikan akun. Akun terkunci 15 menit setelah 5x salah password, dan sesi berakhir setelah 30 menit tidak aktif.</span>
       </div>
     </form>
   </main>
 
+  <footer class="bot">© SVRG.ID · Akses internal</footer>
+</div>
+
 <script>
 (function(){
+  // grafik dekoratif (bukan data asli)
+  var pts=[38,52,46,64,58,72,69,88,80,97,92,110,104,121,117,134],W=560,H=178,n=pts.length,step=W/(n-1);
+  var xy=pts.map(function(v,i){return [i*step,H-v];});
+  var d='M'+xy.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');
+  // haluskan dengan kurva
+  d='M'+xy[0][0]+' '+xy[0][1];
+  for(var i=1;i<n;i++){var a=xy[i-1],b=xy[i],cx=(a[0]+b[0])/2;d+=' C'+cx+' '+a[1]+' '+cx+' '+b[1]+' '+b[0]+' '+b[1];}
+  document.getElementById('line').setAttribute('d',d);
+  document.getElementById('area').setAttribute('d',d+' L'+W+' '+H+' L0 '+H+' Z');
+  var last=xy[n-1];['dot','halo'].forEach(function(id){var c=document.getElementById(id);c.setAttribute('cx',last[0]);c.setAttribute('cy',last[1]);});
+  var g=document.getElementById('bars'),ns='http://www.w3.org/2000/svg';
+  pts.forEach(function(v,i){var r=document.createElementNS(ns,'rect'),h=v*.55+8;r.setAttribute('class','bar');r.setAttribute('x',i*step-7);r.setAttribute('y',H-h);r.setAttribute('width',14);r.setAttribute('height',h);r.setAttribute('rx',3);r.style.animationDelay=(.05*i)+'s';g.appendChild(r);});
+
+  var logo=document.getElementById('logo');
+  function fb(){var s=document.createElement('div');s.className='logo-fb';s.innerHTML='SVRG<span>.</span>ID';logo.replaceWith(s);}
+  if(logo.complete&&!logo.naturalWidth)fb();else logo.onerror=fb;
+
   var q=new URLSearchParams(location.search),m=document.getElementById('msg');
-  if(q.get('e')==='1'){m.className='msg err';m.textContent='Username atau password salah.';}
-  else if(q.get('e')==='lock'){m.className='msg err';m.textContent='Terlalu banyak percobaan salah. Akun dikunci sementara, coba lagi '+(parseInt(q.get('m'),10)||15)+' menit lagi atau hubungi Admin.';}
-  else if(q.get('e')==='rate'){m.className='msg err';m.textContent='Terlalu banyak percobaan dari jaringan ini. Tunggu beberapa menit.';}
-  else if(q.get('e')==='config'){m.className='msg err';m.textContent='Login belum dikonfigurasi di server. Hubungi admin.';}
-  else if(q.get('out')){m.className='msg ok';m.textContent='Kamu sudah keluar.';}
-  var t=document.getElementById('t'),p=document.getElementById('p');
-  t.onclick=function(){var s=p.type==='password';p.type=s?'text':'password';t.textContent=s?'Sembunyi':'Lihat';};
-  document.getElementById('f').onsubmit=function(){var b=document.getElementById('b');b.disabled=true;b.textContent='Memeriksa…';};
+  function show(c,t){m.className='msg '+c;m.textContent=t;}
+  if(q.get('e')==='1')show('err','Username atau password salah.');
+  else if(q.get('e')==='lock')show('err','Terlalu banyak percobaan salah. Akun dikunci sementara — coba lagi '+(parseInt(q.get('m'),10)||15)+' menit lagi atau hubungi Admin.');
+  else if(q.get('e')==='rate')show('err','Terlalu banyak percobaan dari jaringan ini. Tunggu beberapa menit.');
+  else if(q.get('e')==='config')show('err','Login belum dikonfigurasi di server. Hubungi Admin.');
+  else if(q.get('out'))show('ok','Kamu sudah keluar. Sampai jumpa!');
+
+  var t=document.getElementById('t'),p=document.getElementById('p'),caps=document.getElementById('caps');
+  t.onclick=function(){var s=p.type==='password';p.type=s?'text':'password';t.textContent=s?'Sembunyi':'Lihat';p.focus();};
+  p.addEventListener('keyup',function(e){if(e.getModifierState)caps.classList.toggle('on',e.getModifierState('CapsLock'));});
+  document.getElementById('f').onsubmit=function(e){
+    var u=document.getElementById('u');
+    if(!u.value.trim()||!p.value){e.preventDefault();show('err','Isi username dan password.');(u.value.trim()?p:u).focus();return;}
+    var b=document.getElementById('b');b.disabled=true;document.getElementById('bt').textContent='Memeriksa…';
+  };
 })();
 </script>
 </body>

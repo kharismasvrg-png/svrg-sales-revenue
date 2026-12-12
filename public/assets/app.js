@@ -2,8 +2,8 @@
 (function () {
   const MN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  const COLORS = {Digital: '#2563eb', Offline: '#ea580c', Total: '#0d9488', muted: '#c3c8d0'};
-  const MONTH_COLORS = ['#cbd5e1', '#94a3b8', '#7c3aed', '#2563eb'];
+  const COLORS = {Digital: '#2bb8b1', Offline: '#f08a3c', Total: '#1f2933', muted: '#cfd7dc'};
+  const MONTH_COLORS = ['#e1e7ea', '#c2ccd2', '#93a1aa', '#5d6b75'];
   const L = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['Rp ', '']});
   const f0 = L.format(',.0f'), f1 = L.format(',.1f'), f2 = L.format(',.2f'), fp = L.format('.1%');
   const ok = (v) => v != null && v !== '' && isFinite(+v);
@@ -226,9 +226,9 @@
         svg.append('line').attr('x1', bx).attr('x2', bx).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', '#9aa1ac').attr('stroke-dasharray', '3,3');
       }
       const clean = rows.filter((r) => !r.note);
-      svg.append('path').datum(clean).attr('fill', 'none').attr('stroke', COLORS.Digital).attr('stroke-width', 1.4).attr('opacity', .8)
+      svg.append('path').datum(clean).attr('fill', 'none').attr('stroke', COLORS.Digital).attr('stroke-width', 1.4).attr('opacity', .8).attr('class', 'ln').attr('pathLength', 1)
         .attr('d', d3.line().defined((r, i, a) => i === 0 || (r.date - a[i - 1].date) <= 864e5).x((r) => x(r.date)).y((r) => y(r.gmv)));
-      svg.append('path').datum(clean).attr('fill', 'none').attr('stroke', COLORS.Offline).attr('stroke-width', 2.4)
+      svg.append('path').datum(clean).attr('fill', 'none').attr('stroke', COLORS.Offline).attr('stroke-width', 2.4).attr('class', 'ln').attr('pathLength', 1)
         .attr('d', d3.line().defined((r) => r.ma7 != null).x((r) => x(r.date)).y((r) => y(r.ma7)));
       svg.selectAll('circle.cb').data(rows.filter((r) => r.note)).join('circle').attr('r', 4).attr('cx', (r) => x(r.date)).attr('cy', (r) => y(Math.min(r.gmv, y.domain()[1]))).attr('fill', '#fff').attr('stroke', COLORS.Digital).attr('stroke-width', 1.5);
       const hl = svg.append('circle').attr('r', 4).attr('fill', COLORS.Digital).attr('opacity', 0);
@@ -351,14 +351,20 @@
     if (!NOTE && !can('notes')) return null;
     const box = h('div', {class: 'notice noprint'});
     const show = () => {
-      box.replaceChildren(
+      if (!NOTE) {
+        box.className = 'noprint';
+        return box.replaceChildren(ME.store ? h('button', {class: 'btn sm', onclick: edit}, '✎ Tulis catatan tim') : '');
+      }
+      box.className = 'notice noprint';
+      box.replaceChildren(...[
         NOTE ? h('div', null, h('b', null, 'Catatan tim: '), NOTE.text) : h('div', {class: 'note'}, 'Belum ada catatan tim.'),
         NOTE ? h('div', {class: 'by'}, 'oleh ' + NOTE.by + ' · ' + fmtTime(NOTE.at)) : null,
-        can('notes') && ME.store ? h('div', {class: 'row', style: 'margin-top:8px'}, h('button', {class: 'btn sm', onclick: edit}, NOTE ? 'Ubah catatan' : 'Tulis catatan')) : null);
+        can('notes') && ME.store ? h('div', {class: 'row', style: 'margin-top:8px'}, h('button', {class: 'btn sm', onclick: edit}, 'Ubah catatan')) : null].filter(Boolean));
     };
     const edit = () => {
       const ta = h('textarea', {maxlength: '600'}); ta.value = NOTE ? NOTE.text : '';
       const m = h('div');
+      box.className = 'notice noprint';
       box.replaceChildren(field('Catatan untuk semua yang membuka dashboard (maks. 600 karakter)', ta), m,
         h('div', {class: 'row', style: 'margin-top:8px'},
           h('button', {class: 'btn sm pri', onclick: async () => {
@@ -521,7 +527,7 @@
     const btn = (target, label, ch, sub) => h('button', {class: 'nav' + (sub ? ' sub' : ''), 'data-target': target, 'data-ch': ch || null, onclick: () => go(target, ch)}, label);
     const short = (s) => s.replace(/\s*\((svarga\w*|Dashboard TikTok)\)/i, '').replace(/\s+\+\s*Others$/, '').trim();
     const units = ['Digital', 'Offline'].filter((u) => allowed(u) && M.chan.some((c) => c.unit === u));
-    nav.replaceChildren(...[h('div', {class: 'brand'}, 'SVRG'),
+    nav.replaceChildren(...[h('div', {class: 'brand'}, h('img', {src: 'https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_BLACK_100x.webp?v=1771983992', alt: 'SVRG', onerror: (e) => e.target.replaceWith('SVRG')}), h('small', null, 'Revenue')),
       allowed('ringkasan') ? btn('ringkasan', 'Ringkasan') : null, allowed('harian') ? btn('harian', 'Tren Harian') : null,
       allowed('target') ? btn('target', 'Target ' + M.quarter.name.split(' ')[0]) : null,
       units.map((u) => [h('div', {class: 'grp'}, unitName(u)), btn(u, 'Semua ' + (u === 'Digital' ? 'Online' : 'Offline')),
@@ -538,8 +544,8 @@
     const U = SCOPED ? ME.scope : 'Total';
     const T = um[U], n = T.length;
     const qRow = quarter ? quarter.rows.find((r) => r.unit === U) : null;
-    document.getElementById('title').textContent = 'SVRG Sales Revenue' + (SCOPED ? ' — ' + unitName(ME.scope) : '') + (quarter ? ' · ' + quarter.name : '');
-    document.getElementById('sub').textContent = 'GMV ' + fmtDate(M.first) + ' – ' + fmtDate(M.asOf) + ' · laporan Finance ' + fmtDate(utc(meta.report_date));
+    document.getElementById('title').replaceChildren('Sales ', h('span', {class: 'accent'}, 'Revenue'), (SCOPED ? ' — ' + unitName(ME.scope) : '') + (quarter ? ' · ' + quarter.name : ''));
+    document.getElementById('sub').replaceChildren(h('span', {class: 'live'}, h('i'), 'GMV ' + fmtDate(M.first) + ' – ' + fmtDate(M.asOf) + ' · laporan Finance ' + fmtDate(utc(meta.report_date))));
     const lede = document.getElementById('lede');
     lede.replaceChildren(...['Rata-rata GMV ' + (SCOPED ? unitName(ME.scope) + ' ' : '') + 'per hari di ', last.label, ' ', h('b', null, F.short(T[n - 1].avg)),
       prev ? [', ', h('b', {class: tone(T[n - 1].growth)}, F.spct(T[n - 1].growth)), ' dibanding rata-rata harian ', prev.name, ' (', h('b', null, F.short(T[n - 2].avg)), ')'] : null,
@@ -558,7 +564,7 @@
       : v === 'Digital' || v === 'Offline' ? viewUnit(v) : v === 'channel' ? viewChannel(selCh) : v === 'marketing' ? viewMarketing()
       : v === 'unduh' ? viewUnduh() : v === 'akun' ? viewAkun() : v === 'pengguna' ? viewPengguna() : viewLog();
     if (!settings) { const nb = noteBox(); if (nb) parts.unshift(nb); }
-    main().replaceChildren(...parts);
+    const vEl = main(); vEl.classList.remove('enter'); vEl.replaceChildren(...parts); void vEl.offsetWidth; vEl.classList.add('enter');
     document.querySelectorAll('#side .nav').forEach((b) => {
       const on = b.dataset.target === v && (v !== 'channel' || b.dataset.ch === selCh);
       b.classList.toggle('on', on);
