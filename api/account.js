@@ -117,6 +117,7 @@ module.exports = async (req, res) => {
 
     if (body.action === 'delete-user') {
       if (u.u === me.u) return fail(res, 400, 'Anda tidak bisa menghapus akun sendiri.');
+      if (u.u === String(env('AUTH_USER') || '').toLowerCase()) return fail(res, 400, 'Akun ini berasal dari pengaturan Vercel (AUTH_USER). Nonaktifkan saja, atau ganti di Vercel.');
       users = users.filter((x) => x.u !== u.u);
       if (!activeAdmins(users).length) return fail(res, 400, 'Minimal harus ada 1 Admin aktif.');
       await persist(); await log('hapus-pengguna', u.u);
