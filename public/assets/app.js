@@ -1,4 +1,4 @@
-/* SVRG Sales Revenue dashboard. Semua angka dibaca dari folder data/. */
+/* SVRG Sales Revenue dashboard. Data dari /api/data, sudah disaring di server sesuai level akses. */
 (function () {
   const MN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -77,7 +77,7 @@
       const end = utc(t0.end);
       const daysLeft = Math.max(0, Math.round((end - asOf) / 864e5));
       const rows = targets.map((t) => ({unit: t.unit, target: +t.target, realisasi: +t.realisasi}));
-      rows.push({unit: 'Total', target: d3.sum(rows, (r) => r.target), realisasi: d3.sum(rows, (r) => r.realisasi)});
+      if (rows.length > 1) rows.push({unit: 'Total', target: d3.sum(rows, (r) => r.target), realisasi: d3.sum(rows, (r) => r.realisasi)});
       rows.forEach((r) => {
         r.pct = r.realisasi / r.target; r.gap = r.target - r.realisasi;
         r.need = daysLeft ? r.gap / daysLeft : null;
@@ -87,7 +87,7 @@
       quarter = {name: t0.quarter, start: utc(t0.start), end, daysLeft, rows};
     }
 
-    const dRows = daily.map((r) => ({date: utc(r.date), gmv: +r.gmv, orders: +r.orders, note: r.note || ''}));
+    const dRows = (daily || []).map((r) => ({date: utc(r.date), gmv: +r.gmv, orders: +r.orders, note: r.note || ''}));
     const clean = dRows.filter((r) => !r.note);
     clean.forEach((r, i) => { r.ma7 = i >= 6 ? d3.mean(clean.slice(i - 6, i + 1), (w) => w.gmv) : null; });
     const orders = months.map((mo) => {
@@ -319,9 +319,200 @@
 
   function viewMarketing() {
     return [h('h2', {class: 'h2'}, 'Marketing Expense'),
-      card(table(['Bulan', 'Budget', 'Realisasi', 'Serapan budget', 'GMV periode', 'Biaya / GMV'],
+      card(table(['Bulan', 'Budget', 'Realisasi', 'Serapan budget', (SCOPED ? 'GMV ' + unitName(ME.scope) : 'GMV periode'), 'Biaya / GMV'],
         M.mkt.map((r) => ({cells: [r.label, F.rp(r.budget), F.rp(r.realisasi), F.pct(r.usage), F.rp(r.gmv), F.pct(r.ratio)]}))),
         h('p', {class: 'note'}, 'Bulan yang tidak muncul belum ada angkanya di laporan Finance.'))];
+  }
+
+  // ---------- akses ----------
+  const ME = (() => { try { return JSON.parse(document.getElementById('me').textContent); } catch (e) { return {u: '', perms: [], scope: 'all', role: 'viewer'}; } })();
+  const can = (p) => (ME.perms || []).includes(p);
+  const SCOPED = ME.scope && ME.scope !== 'all';
+  let NOTE = null, ACC = null;
+
+  async function api(url, body) {
+    const r = await fetch(url, {method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? {'Content-Type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+    if (r.status === 401) { location.href = '/login'; throw new Error('Sesi berakhir'); }
+    const j = await r.json().catch(() => ({ok: false, error: 'Respons server tidak valid'}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ('Gagal (' + r.status + ')'));
+    return j;
+  }
+  const fmtTime = (s) => { if (!s) return '—'; const d = new Date(s); return d.toLocaleString('id-ID', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}); };
+  const msg = (box, text, okay) => box.replaceChildren(text ? h('div', {class: 'msgbox ' + (okay ? 'ok' : 'err')}, text) : '');
+  const field = (label, input, hint) => h('div', {class: 'f'}, h('label', null, label), input, hint ? h('div', {class: 'hint'}, hint) : null);
+  const allowed = (v) => ({
+    ringkasan: !SCOPED, harian: can('harian') && M && M.daily.length, target: can('target') && M && M.quarter, marketing: can('marketing'),
+    Digital: !SCOPED || ME.scope === 'Digital', Offline: !SCOPED || ME.scope === 'Offline', channel: true,
+    unduh: can('export'), akun: true, pengguna: can('users'), log: can('log'),
+  })[v];
+
+  // ---------- catatan tim ----------
+  function noteBox() {
+    if (!NOTE && !can('notes')) return null;
+    const box = h('div', {class: 'notice noprint'});
+    const show = () => {
+      box.replaceChildren(
+        NOTE ? h('div', null, h('b', null, 'Catatan tim: '), NOTE.text) : h('div', {class: 'note'}, 'Belum ada catatan tim.'),
+        NOTE ? h('div', {class: 'by'}, 'oleh ' + NOTE.by + ' · ' + fmtTime(NOTE.at)) : null,
+        can('notes') && ME.store ? h('div', {class: 'row', style: 'margin-top:8px'}, h('button', {class: 'btn sm', onclick: edit}, NOTE ? 'Ubah catatan' : 'Tulis catatan')) : null);
+    };
+    const edit = () => {
+      const ta = h('textarea', {maxlength: '600'}); ta.value = NOTE ? NOTE.text : '';
+      const m = h('div');
+      box.replaceChildren(field('Catatan untuk semua yang membuka dashboard (maks. 600 karakter)', ta), m,
+        h('div', {class: 'row', style: 'margin-top:8px'},
+          h('button', {class: 'btn sm pri', onclick: async () => {
+            try { await api('/api/account', {action: 'note', text: ta.value}); NOTE = ta.value.trim() ? {text: ta.value.trim(), by: ME.name, at: new Date().toISOString()} : null; show(); }
+            catch (e) { msg(m, e.message); }
+          }}, 'Simpan'),
+          h('button', {class: 'btn sm', onclick: show}, 'Batal')));
+      ta.focus();
+    };
+    show();
+    return box;
+  }
+
+  // ---------- download ----------
+  function viewUnduh() {
+    const files = [['channels', 'GMV per channel per bulan', M.chan.length],
+      ['daily', 'Omzet & order harian', M.daily.length], ['targets', 'Target & realisasi kuartal', !!M.quarter], ['marketing', 'Marketing expense', M.mkt.length]]
+      .filter((f) => f[2]);
+    return [h('h2', {class: 'h2'}, 'Download & Cetak'),
+      card(h('h3', {class: 'h3'}, 'Data CSV'), h('p', {class: 'note'}, 'Isi file mengikuti akses akun Anda. Setiap download tercatat di log aktivitas.'),
+        h('div', {class: 'row', style: 'margin-top:10px'}, files.map((f) => h('a', {class: 'btn', href: '/api/data?file=' + f[0], download: ''}, '⬇ ' + f[1])))),
+      card(h('h3', {class: 'h3'}, 'Cetak / simpan PDF'), h('p', {class: 'note'}, 'Buka halaman yang ingin dicetak, lalu tekan tombol ini (atau Ctrl/Cmd + P).'),
+        h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: () => { go(M.lastView || (SCOPED ? ME.scope : 'ringkasan')); setTimeout(() => window.print(), 300); }}, '🖨 Cetak halaman terakhir')))];
+  }
+
+  // ---------- akun saya ----------
+  function passwordForm(onDone, forced) {
+    const cur = h('input', {type: 'password', autocomplete: 'current-password', maxlength: '128'});
+    const nw = h('input', {type: 'password', autocomplete: 'new-password', maxlength: '128'});
+    const nw2 = h('input', {type: 'password', autocomplete: 'new-password', maxlength: '128'});
+    const m = h('div');
+    const show = h('input', {type: 'checkbox', onchange: (e) => [cur, nw, nw2].forEach((i) => { i.type = e.target.checked ? 'text' : 'password'; })});
+    const form = h('form', {onsubmit: async (e) => {
+      e.preventDefault();
+      if (nw.value !== nw2.value) return msg(m, 'Ulangi password baru belum sama.');
+      try { await api('/api/account', {action: 'password', current: cur.value, next: nw.value}); msg(m, 'Password tersimpan. Perangkat lain otomatis logout.', true); cur.value = nw.value = nw2.value = ''; if (onDone) setTimeout(onDone, 600); }
+      catch (err) { msg(m, err.message); }
+    }},
+    h('div', {class: 'form'}, field(forced ? 'Password sementara (dari Admin)' : 'Password lama', cur), field('Password baru', nw, 'Min. 10 karakter, ada huruf & angka, tidak berisi username.'), field('Ulangi password baru', nw2)),
+    h('label', {class: 'chk'}, show, 'Tampilkan password'), m,
+    h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn pri', type: 'submit', disabled: !ME.store}, 'Simpan password')));
+    return form;
+  }
+
+  function viewAkun() {
+    const access = Object.entries({harian: 'Tren Harian', target: 'Target kuartal', marketing: 'Marketing Expense', export: 'Download CSV & cetak', notes: 'Tulis catatan tim', users: 'Kelola pengguna & akses', log: 'Log aktivitas'});
+    return [h('h2', {class: 'h2'}, 'Akun Saya'),
+      card(h('div', {class: 'row'}, h('b', {style: 'font-size:16px'}, ME.name), h('span', {class: 'badge r-' + ME.role}, ME.roleLabel)),
+        h('p', {class: 'note'}, '@' + ME.u + ' · ' + ME.scopeLabel + ' · sesi berakhir ' + fmtTime(ME.exp)),
+        h('h3', {class: 'h3', style: 'margin-top:14px'}, 'Yang bisa Anda buka'),
+        table(['Bagian', 'Akses'], [['GMV per channel', true], ['Ringkasan Online vs Offline', !SCOPED], ...access.map(([k, l]) => [l, can(k)])]
+          .map(([l, v]) => ({cells: [l, h('span', {class: v ? 'yes' : 'no'}, v ? '✓ Ya' : '— Tidak')]}))),
+        h('p', {class: 'note'}, 'Perlu akses lain? Minta ke Admin.')),
+      card(h('h3', {class: 'h3'}, 'Ganti password'), ME.store ? null : h('p', {class: 'note err'}, 'Penyimpanan akun belum aktif di server.'), passwordForm())];
+  }
+
+  // ---------- pengguna & aturan akses (Admin) ----------
+  function rulesMatrix() {
+    const R = ACC.roles, P = {...ACC.perms, ...ACC.adminOnly};
+    const keys = Object.keys(R);
+    const rows = [{cells: ['GMV per channel (unit sesuai cakupan)', ...keys.map(() => h('span', {class: 'yes'}, '✓'))]}]
+      .concat(Object.entries(P).map(([k, l]) => ({cells: [l, ...keys.map((r) => R[r].perms ? h('span', {class: R[r].perms.includes(k) ? 'yes' : 'no'}, R[r].perms.includes(k) ? '✓' : '—') : (k in ACC.perms ? 'pilih' : h('span', {class: 'no'}, '—')))]})));
+    return h('div', {class: 'tw matrix'}, table(['Bagian dashboard', ...keys.map((r) => R[r].label)], rows));
+  }
+
+  function userForm(u, onSaved) {
+    const isNew = !u; u = u || {u: '', name: '', role: 'viewer', scope: 'all', customPerms: [], active: true};
+    const uname = h('input', {value: u.u, maxlength: '32', autocapitalize: 'none', spellcheck: 'false', disabled: !isNew});
+    const name = h('input', {value: u.name, maxlength: '60'});
+    const role = h('select', null, Object.entries(ACC.roles).map(([k, r]) => h('option', {value: k, selected: k === u.role}, r.label + ' — level ' + r.level)));
+    const scope = h('select', null, Object.entries(ACC.scopes).map(([k, l]) => h('option', {value: k, selected: k === u.scope}, l)));
+    const pw = h('input', {type: 'text', autocomplete: 'new-password', maxlength: '128', placeholder: isNew ? '' : 'Kosongkan jika tidak direset'});
+    const gen = h('button', {class: 'btn sm', type: 'button', onclick: () => {
+      const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint32Array(14); crypto.getRandomValues(b);
+      let s = Array.from(b, (x) => a[x % a.length]).join(''); s = s.slice(0, 12) + (2 + b[0] % 8) + 'k'; pw.value = s;
+    }}, 'Buat acak');
+    const must = h('input', {type: 'checkbox', checked: true});
+    const active = h('input', {type: 'checkbox', checked: u.active});
+    const permBoxes = Object.entries(ACC.perms).map(([k, l]) => { const c = h('input', {type: 'checkbox', value: k, checked: u.customPerms.includes(k)}); return [c, h('label', {class: 'chk'}, c, l)]; });
+    const customWrap = h('div', null, h('div', {class: 'f'}, h('label', null, 'Bagian yang boleh dibuka (level Kustom)')), permBoxes.map((x) => x[1]));
+    const desc = h('p', {class: 'note'});
+    const sync = () => { customWrap.hidden = role.value !== 'custom'; scope.disabled = role.value === 'admin'; if (role.value === 'admin') scope.value = 'all'; desc.textContent = ACC.roles[role.value].desc + (scope.value !== 'all' && role.value !== 'admin' ? ' Akun satu unit tidak melihat Ringkasan gabungan & Tren Harian (angkanya memuat total semua unit).' : ''); };
+    role.onchange = sync; scope.onchange = sync;
+    const m = h('div');
+    const form = h('form', {onsubmit: async (e) => {
+      e.preventDefault();
+      try {
+        const r = await api('/api/account', {action: 'save-user', isNew, u: uname.value.trim().toLowerCase(), name: name.value, role: role.value, scope: scope.value,
+          perms: permBoxes.filter((x) => x[0].checked).map((x) => x[0].value), password: pw.value, active: active.checked, mustChange: must.checked});
+        ACC.users = r.users;
+        msg(m, (isNew ? 'Pengguna ditambahkan.' : 'Perubahan tersimpan.') + (pw.value ? ' Berikan password ke orangnya lewat jalur pribadi; ia ' + (must.checked ? 'wajib menggantinya saat login pertama.' : 'bisa langsung memakainya.') : ''), true);
+        setTimeout(onSaved, pw.value ? 2500 : 700);
+      } catch (err) { msg(m, err.message); }
+    }},
+    h('h3', {class: 'h3'}, isNew ? 'Tambah pengguna' : 'Ubah @' + u.u),
+    h('div', {class: 'form'},
+      field('Username', uname, isNew ? '3–32 karakter: huruf kecil, angka, titik, minus, underscore.' : 'Username tidak bisa diubah.'),
+      field('Nama tampilan', name), field('Level akses', role), field('Cakupan unit', scope),
+      field(isNew ? 'Password awal' : 'Reset password', h('div', {class: 'row'}, h('div', {style: 'flex:1;min-width:0'}, pw), gen), 'Min. 10 karakter, ada huruf & angka.')),
+    desc, customWrap,
+    h('label', {class: 'chk'}, must, 'Wajib ganti password saat login berikutnya (disarankan)'),
+    h('label', {class: 'chk'}, active, 'Akun aktif (nonaktif = tidak bisa login, sesi langsung berakhir)'),
+    m, h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn pri', type: 'submit'}, isNew ? 'Tambah pengguna' : 'Simpan'), h('button', {class: 'btn', type: 'button', onclick: onSaved}, 'Batal')));
+    sync();
+    return form;
+  }
+
+  function viewPengguna() {
+    const wrap = h('div', {style: 'display:flex;flex-direction:column;gap:20px'}, h('h2', {class: 'h2'}, 'Pengguna & Aturan Akses'), card(h('p', {class: 'note'}, 'Memuat…')));
+    const editor = card(); editor.hidden = true;
+    const draw = () => {
+      const top = h('div', {class: 'row'}, h('button', {class: 'btn pri', disabled: !ACC.store, onclick: () => openForm(null)}, '+ Tambah pengguna'), h('button', {class: 'btn', onclick: load}, 'Muat ulang'));
+      const act = async (body, confirmText) => { if (confirmText && !confirm(confirmText)) return; try { ACC.users = (await api('/api/account', body)).users; draw(); } catch (e) { alert(e.message); } };
+      const rows = ACC.users.map((x) => ({cells: [
+        h('div', null, h('b', null, x.name), h('div', {class: 'note', style: 'margin:0'}, '@' + x.u + (x.u === ME.u ? ' (Anda)' : ''))),
+        h('span', {class: 'badge r-' + x.role}, ACC.roles[x.role].label),
+        ACC.scopes[x.scope],
+        h('span', null, !x.active ? h('span', {class: 'badge off'}, 'Nonaktif') : x.locked ? h('span', {class: 'badge lock'}, 'Terkunci') : x.mustChange ? h('span', {class: 'badge'}, 'Belum ganti pw') : 'Aktif'),
+        fmtTime(x.lastLogin),
+        h('div', {class: 'row', style: 'justify-content:flex-end'},
+          h('button', {class: 'btn sm', onclick: () => openForm(x)}, 'Ubah'),
+          x.locked ? h('button', {class: 'btn sm', onclick: () => act({action: 'unlock', u: x.u})}, 'Buka kunci') : null,
+          x.u !== ME.u ? h('button', {class: 'btn sm', title: 'Akhiri semua sesi orang ini', onclick: () => act({action: 'kick', u: x.u}, 'Paksa @' + x.u + ' logout dari semua perangkat?')}, 'Paksa logout') : null,
+          x.u !== ME.u ? h('button', {class: 'btn sm danger', onclick: () => act({action: 'delete-user', u: x.u}, 'Hapus akun @' + x.u + '? Ini tidak bisa dibatalkan.')}, 'Hapus') : null)]}));
+      wrap.replaceChildren(...[h('h2', {class: 'h2'}, 'Pengguna & Aturan Akses'),
+        ACC.store ? null : h('div', {class: 'notice'}, 'Penyimpanan akun (Vercel Blob) belum aktif, jadi pengguna belum bisa ditambah/diubah. Lihat README.'),
+        card(top, h('div', {style: 'margin-top:12px'}, table(['Pengguna', 'Level', 'Cakupan', 'Status', 'Login terakhir', ''], rows))),
+        editor,
+        card(h('h3', {class: 'h3'}, 'Aturan level akses'), h('p', {class: 'note'}, 'Pembatasan dijalankan di server: data yang tidak boleh dilihat tidak pernah dikirim ke browser.'), rulesMatrix(),
+          h('div', {style: 'margin-top:10px'}, Object.values(ACC.roles).map((r) => h('p', {class: 'note'}, h('b', null, r.label + ': '), r.desc)))),
+        card(h('h3', {class: 'h3'}, 'Pengaman yang aktif'), h('ul', {class: 'note', style: 'padding-left:18px;line-height:1.7'},
+          h('li', null, 'Password disimpan sebagai hash PBKDF2 (310.000 iterasi), tidak pernah tersimpan dalam bentuk asli.'),
+          h('li', null, 'Akun terkunci ' + ACC.lockMin + ' menit setelah ' + ACC.maxFails + 'x salah password; Admin bisa membuka kunci.'),
+          h('li', null, 'Sesi berlaku 8 jam, otomatis keluar setelah 30 menit tidak aktif.'),
+          h('li', null, 'Ganti password, ubah level/cakupan, nonaktifkan, atau paksa logout → semua sesi orang itu langsung berakhir.'),
+          h('li', null, 'Pengguna baru / password yang direset wajib diganti saat login pertama.'),
+          h('li', null, 'Semua login, gagal login, download, dan perubahan akses tercatat di Log Aktivitas.')))].filter(Boolean));
+    };
+    const openForm = (u) => { editor.hidden = false; editor.replaceChildren(userForm(u, () => { editor.hidden = true; draw(); })); editor.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    const load = async () => { try { ACC = await api('/api/account'); draw(); } catch (e) { wrap.replaceChildren(h('p', {class: 'err'}, e.message)); } };
+    load();
+    return [wrap];
+  }
+
+  function viewLog() {
+    const box = card(h('p', {class: 'note'}, 'Memuat…'));
+    const label = {login: 'Login', 'login-gagal': 'Login gagal', 'login-ditolak': 'Login ditolak', logout: 'Keluar', download: 'Download', 'ganti-password': 'Ganti password', 'ganti-password-gagal': 'Ganti password gagal',
+      'tambah-pengguna': 'Tambah pengguna', 'ubah-pengguna': 'Ubah pengguna', 'hapus-pengguna': 'Hapus pengguna', 'buka-kunci': 'Buka kunci', 'paksa-logout': 'Paksa logout', 'catatan-diubah': 'Catatan diubah', 'catatan-dihapus': 'Catatan dihapus'};
+    api('/api/account?log=1').then((r) => {
+      const fails = r.log.filter((e) => e.a === 'login-gagal' && Date.now() - Date.parse(e.t) < 864e5).length;
+      box.replaceChildren(h('p', {class: 'note'}, r.log.length + ' kejadian terakhir (maks. 500). Login gagal 24 jam terakhir: ', h('b', {class: fails > 10 ? 'down' : ''}, String(fails))),
+        table(['Waktu', 'Pengguna', 'Kejadian', 'Detail', 'IP'], r.log.map((e) => ({cells: [fmtTime(e.t), e.u, h('span', {class: /gagal|ditolak/.test(e.a) ? 'down' : ''}, label[e.a] || e.a), e.d, e.ip]}))));
+    }).catch((e) => box.replaceChildren(h('p', {class: 'err'}, e.message)));
+    return [h('h2', {class: 'h2'}, 'Log Aktivitas'), box];
   }
 
   // ---------- shell ----------
@@ -329,33 +520,44 @@
     const nav = document.getElementById('side');
     const btn = (target, label, ch, sub) => h('button', {class: 'nav' + (sub ? ' sub' : ''), 'data-target': target, 'data-ch': ch || null, onclick: () => go(target, ch)}, label);
     const short = (s) => s.replace(/\s*\((svarga\w*|Dashboard TikTok)\)/i, '').replace(/\s+\+\s*Others$/, '').trim();
+    const units = ['Digital', 'Offline'].filter((u) => allowed(u) && M.chan.some((c) => c.unit === u));
     nav.replaceChildren(...[h('div', {class: 'brand'}, 'SVRG'),
-      btn('ringkasan', 'Ringkasan'), btn('harian', 'Tren Harian'), btn('target', 'Target ' + (M.quarter ? M.quarter.name.split(' ')[0] : '')),
-      h('div', {class: 'grp'}, 'Online (Digital)'), btn('Digital', 'Semua Online'),
-      M.chan.filter((c) => c.unit === 'Digital').map((c) => btn('channel', short(c.channel), c.channel, true)),
-      h('div', {class: 'grp'}, 'Offline'), btn('Offline', 'Semua Offline'),
-      M.chan.filter((c) => c.unit === 'Offline').map((c) => btn('channel', short(c.channel), c.channel, true)),
-      h('div', {class: 'grp'}, 'Biaya'), btn('marketing', 'Marketing Expense')].flat(Infinity));
+      allowed('ringkasan') ? btn('ringkasan', 'Ringkasan') : null, allowed('harian') ? btn('harian', 'Tren Harian') : null,
+      allowed('target') ? btn('target', 'Target ' + M.quarter.name.split(' ')[0]) : null,
+      units.map((u) => [h('div', {class: 'grp'}, unitName(u)), btn(u, 'Semua ' + (u === 'Digital' ? 'Online' : 'Offline')),
+        M.chan.filter((c) => c.unit === u).map((c) => btn('channel', short(c.channel), c.channel, true))]),
+      allowed('marketing') ? [h('div', {class: 'grp'}, 'Biaya'), btn('marketing', 'Marketing Expense')] : null,
+      h('div', {class: 'grp'}, 'Pengaturan'), allowed('unduh') ? btn('unduh', 'Download & Cetak') : null, btn('akun', 'Akun Saya'),
+      allowed('pengguna') ? btn('pengguna', 'Pengguna & Akses') : null, allowed('log') ? btn('log', 'Log Aktivitas') : null,
+      h('div', {class: 'who'}, h('b', null, ME.name), h('span', {class: 'badge r-' + ME.role}, ME.roleLabel), ' ', SCOPED ? ME.scopeLabel : '',
+        h('form', {method: 'post', action: '/api/logout', style: 'margin:0'}, h('button', {class: 'logout', type: 'submit'}, 'Keluar')))].flat(Infinity).filter(Boolean));
   }
 
   function header() {
     const {um, last, prev, unitShare, quarter, meta} = M;
-    const T = um.Total, n = T.length;
-    document.getElementById('title').textContent = 'SVRG Sales Revenue' + (quarter ? ' — ' + quarter.name : '');
+    const U = SCOPED ? ME.scope : 'Total';
+    const T = um[U], n = T.length;
+    const qRow = quarter ? quarter.rows.find((r) => r.unit === U) : null;
+    document.getElementById('title').textContent = 'SVRG Sales Revenue' + (SCOPED ? ' — ' + unitName(ME.scope) : '') + (quarter ? ' · ' + quarter.name : '');
     document.getElementById('sub').textContent = 'GMV ' + fmtDate(M.first) + ' – ' + fmtDate(M.asOf) + ' · laporan Finance ' + fmtDate(utc(meta.report_date));
     const lede = document.getElementById('lede');
-    lede.replaceChildren(...['Rata-rata GMV per hari di ', last.label, ' ', h('b', null, F.short(T[n - 1].avg)),
+    lede.replaceChildren(...['Rata-rata GMV ' + (SCOPED ? unitName(ME.scope) + ' ' : '') + 'per hari di ', last.label, ' ', h('b', null, F.short(T[n - 1].avg)),
       prev ? [', ', h('b', {class: tone(T[n - 1].growth)}, F.spct(T[n - 1].growth)), ' dibanding rata-rata harian ', prev.name, ' (', h('b', null, F.short(T[n - 2].avg)), ')'] : null,
-      '. Online menyumbang ', h('b', null, F.pct(unitShare.Digital)), ' GMV ', last.name,
-      quarter ? [', dan pencapaian target ', quarter.name, ' ', h('b', null, F.pct(quarter.rows.find((r) => r.unit === 'Total').pct)), '.'] : '.'].flat(Infinity).filter((x) => x != null));
+      SCOPED ? null : ['. Online menyumbang ', h('b', null, F.pct(unitShare.Digital)), ' GMV ', last.name],
+      qRow ? [', dan pencapaian target ', quarter.name, ' ', h('b', null, F.pct(qRow.pct)), '.'] : '.'].flat(Infinity).filter((x) => x != null));
     const foot = document.getElementById('foot');
-    foot.replaceChildren(h('div', null, 'Sumber: ' + meta.source + '.'), ...(meta.notes || []).map((t) => h('div', null, '• ' + t)));
+    foot.replaceChildren(h('div', null, 'Sumber: ' + meta.source + '.'), ...(SCOPED ? [] : (meta.notes || []).map((t) => h('div', null, '• ' + t))));
   }
 
   function render() {
-    const v = view;
+    let v = view;
+    if (!allowed(v)) v = view = SCOPED ? ME.scope : 'ringkasan';
+    const settings = ['unduh', 'akun', 'pengguna', 'log'].includes(v);
+    if (!settings) M.lastView = v;
     const parts = v === 'ringkasan' ? viewRingkasan() : v === 'harian' ? viewHarian() : v === 'target' ? viewTarget()
-      : v === 'Digital' || v === 'Offline' ? viewUnit(v) : v === 'channel' ? viewChannel(selCh) : viewMarketing();
+      : v === 'Digital' || v === 'Offline' ? viewUnit(v) : v === 'channel' ? viewChannel(selCh) : v === 'marketing' ? viewMarketing()
+      : v === 'unduh' ? viewUnduh() : v === 'akun' ? viewAkun() : v === 'pengguna' ? viewPengguna() : viewLog();
+    if (!settings) { const nb = noteBox(); if (nb) parts.unshift(nb); }
     main().replaceChildren(...parts);
     document.querySelectorAll('#side .nav').forEach((b) => {
       const on = b.dataset.target === v && (v !== 'channel' || b.dataset.ch === selCh);
@@ -370,13 +572,33 @@
     window.scrollTo({top: 0});
   }
 
+  // Keluar otomatis: saat sesi habis, atau 30 menit tanpa aktivitas.
+  function guard() {
+    const out = () => { const f = h('form', {method: 'post', action: '/api/logout'}); document.body.append(f); f.submit(); };
+    if (ME.exp) setTimeout(() => { location.href = '/login'; }, Math.max(0, ME.exp - Date.now()) + 1000);
+    let idle = Date.now();
+    ['pointerdown', 'keydown', 'scroll', 'pointermove'].forEach((e) => window.addEventListener(e, () => { idle = Date.now(); }, {passive: true}));
+    setInterval(() => { if (Date.now() - idle > 30 * 60000) out(); }, 30000);
+    document.body.append(h('div', {class: 'wm'}, (ME.name || ME.u) + ' · ' + new Date().toLocaleDateString('id-ID')));
+  }
+
+  function forcePassword() {
+    document.getElementById('side').hidden = true;
+    document.querySelector('.app').style.gridTemplateColumns = 'minmax(0,1fr)';
+    document.getElementById('title').textContent = 'Ganti password dulu';
+    document.getElementById('sub').textContent = '@' + ME.u + ' · ' + ME.roleLabel;
+    document.getElementById('lede').textContent = 'Akun Anda memakai password sementara. Buat password baru yang hanya Anda yang tahu sebelum membuka dashboard.';
+    main().replaceChildren(h('div', {class: 'lockscreen'}, card(passwordForm(() => location.reload(), true),
+      h('form', {method: 'post', action: '/api/logout', style: 'margin-top:12px'}, h('button', {class: 'logout', type: 'submit'}, 'Keluar')))));
+  }
+
   async function start() {
-    const bust = '?v=' + Date.now();
+    guard();
+    if (ME.mustChange) return forcePassword();
     try {
-      const [daily, channels, targets, marketing, meta] = await Promise.all([
-        d3.csv('data/daily.csv' + bust), d3.csv('data/channels.csv' + bust), d3.csv('data/targets.csv' + bust),
-        d3.csv('data/marketing.csv' + bust), d3.json('data/meta.json' + bust)]);
-      M = model({daily, channels, targets, marketing, meta});
+      const r = await api('/api/data');
+      NOTE = r.note;
+      M = model({daily: r.daily, channels: r.channels, targets: r.targets, marketing: r.marketing, meta: r.meta});
     } catch (e) {
       main().replaceChildren(h('p', {class: 'err'}, 'Data gagal dimuat: ' + e.message));
       return;
@@ -384,9 +606,10 @@
     sidebar(); header();
     const hs = decodeURIComponent((location.hash || '').slice(1));
     if (hs.startsWith('ch=')) { view = 'channel'; selCh = hs.slice(3); }
-    else if (['ringkasan', 'harian', 'target', 'Digital', 'Offline', 'marketing'].includes(hs)) view = hs;
+    else if (hs) view = hs;
+    if (view === 'channel' && !M.chan.some((c) => c.channel === selCh)) view = 'ringkasan';
     render();
-    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (!['pengguna', 'log', 'akun'].includes(view)) render(); }, 150); });
   }
   start();
 })();

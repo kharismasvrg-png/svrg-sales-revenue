@@ -1,0 +1,7 @@
+{
+  "name": "svrg-sales-revenue",
+  "private": true,
+  "version": "2.0.0",
+  "description": "SVRG Sales Revenue Dashboard dengan login & level akses (server-side)",
+  "engines": { "node": ">=20" }
+}

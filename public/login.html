@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Masuk — SVRG Sales Revenue</title>
+<link rel="icon" href="https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_BLACK_32x32.webp?v=1771983992">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Nunito+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#3bccc5;--teal-d:#2fb3ac;--green:#00e58f;--ink:#1f2933;--ink-2:#151c23;--muted:#6b7680;--line:#dfe4e8;--bg:#f4f7f8;--err:#d9481f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 "Assistant",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.side{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.side::before{content:"";position:absolute;width:640px;height:640px;right:-260px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(59,204,197,.32),rgba(59,204,197,0) 65%)}
+.side::after{content:"";position:absolute;left:-120px;bottom:-140px;width:420px;height:420px;border:56px solid rgba(0,229,143,.08);border-radius:50%}
+.side>*{position:relative;z-index:1}
+.logo{height:38px;width:auto;display:block}
+.logo-fallback{font:900 26px/1 "Nunito Sans",sans-serif;letter-spacing:.06em}
+.logo-fallback span{color:var(--teal)}
+.hero h1{font:900 clamp(30px,3.4vw,46px)/1.08 "Nunito Sans",sans-serif;margin:0 0 16px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{margin:0;max-width:420px;color:#b6c0c8;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:13px;color:#d7dee3}
+.foot{font-size:12px;color:#7d8a95}
+.main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.card{width:100%;max-width:400px}
+.card h2{font:800 28px/1.2 "Nunito Sans",sans-serif;margin:0 0 6px}
+.card .sub{color:var(--muted);margin:0 0 28px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 6px;color:var(--ink)}
+.field{margin-bottom:18px;position:relative}
+input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:6px;padding:0 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(59,204,197,.18)}
+.toggle{position:absolute;right:8px;bottom:8px;height:32px;border:0;background:none;color:var(--muted);font:600 13px "Assistant",sans-serif;cursor:pointer;padding:0 8px}
+.toggle:hover{color:var(--ink)}
+.btn{width:100%;height:50px;border:0;background:var(--teal);color:#fff;font:800 15px "Nunito Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border-radius:0 50px 50px 0;margin-top:8px;transition:background .15s,transform .05s}
+.btn:hover{background:var(--teal-d)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.7;cursor:wait}
+.msg{display:none;border-radius:6px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+.msg.err{display:block;background:#fdeee9;color:#a63612;border:1px solid #f6cdbf}
+.msg.ok{display:block;background:#e6faf9;color:#1d7f7a;border:1px solid #bfeeeb}
+.note{margin-top:28px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.note svg{flex:none}
+@media (max-width:860px){
+  body{grid-template-columns:1fr}
+  .side{padding:28px 24px;min-height:auto}
+  .hero p,.chips,.foot{display:none}
+  .hero h1{font-size:26px;margin:24px 0 0}
+}
+</style>
+</head>
+<body>
+  <aside class="side">
+    <div>
+      <img class="logo" src="https://svrg.id/cdn/shop/files/LOGO_SVRG_NEW_-_WHITE_100x.webp?v=1771983743" alt="SVRG" onerror="this.outerHTML='<div class=&quot;logo-fallback&quot;>SVRG<span>.</span>ID</div>'">
+    </div>
+    <div class="hero">
+      <h1>Sales Revenue<br><em>Dashboard</em></h1>
+      <p>GMV Online &amp; Offline, target kuartal, dan tren harian dari laporan Finance — diperbarui setiap hari.</p>
+      <div class="chips"><span class="chip">GMV Online</span><span class="chip">GMV Offline</span><span class="chip">Target Kuartal</span></div>
+    </div>
+    <div class="foot">© SVRG.ID · Akses internal</div>
+  </aside>
+
+  <main class="main">
+    <form class="card" method="post" action="/api/login" id="f" autocomplete="on">
+      <h2>Masuk</h2>
+      <p class="sub">Gunakan akun tim untuk membuka dashboard.</p>
+      <div class="msg" id="msg"></div>
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" name="username" autocomplete="username" maxlength="64" autocapitalize="none" spellcheck="false" required autofocus>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="button" class="toggle" id="t" aria-label="Tampilkan password">Lihat</button>
+      </div>
+      <button class="btn" type="submit" id="b">Masuk</button>
+      <div class="note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Berisi data penjualan internal. Jangan bagikan akun ke pihak luar. Akun terkunci 15 menit setelah 5x salah password.
+      </div>
+    </form>
+  </main>
+
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),m=document.getElementById('msg');
+  if(q.get('e')==='1'){m.className='msg err';m.textContent='Username atau password salah.';}
+  else if(q.get('e')==='lock'){m.className='msg err';m.textContent='Terlalu banyak percobaan salah. Akun dikunci sementara, coba lagi '+(parseInt(q.get('m'),10)||15)+' menit lagi atau hubungi Admin.';}
+  else if(q.get('e')==='rate'){m.className='msg err';m.textContent='Terlalu banyak percobaan dari jaringan ini. Tunggu beberapa menit.';}
+  else if(q.get('e')==='config'){m.className='msg err';m.textContent='Login belum dikonfigurasi di server. Hubungi admin.';}
+  else if(q.get('out')){m.className='msg ok';m.textContent='Kamu sudah keluar.';}
+  var t=document.getElementById('t'),p=document.getElementById('p');
+  t.onclick=function(){var s=p.type==='password';p.type=s?'text':'password';t.textContent=s?'Sembunyi':'Lihat';};
+  document.getElementById('f').onsubmit=function(){var b=document.getElementById('b');b.disabled=true;b.textContent='Memeriksa…';};
+})();
+</script>
+</body>
+</html>
